@@ -4,5 +4,8 @@
 [build.environment]
   NODE_VERSION = "20"
 
+[context.production.environment]
+  NEXT_PUBLIC_META_OFFER_DATASET_ID = "1950117832640586"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"

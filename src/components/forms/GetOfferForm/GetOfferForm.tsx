@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { isPaidMetaOffer } from "@/components/analytics/trackLeadEvent";
 import { isCompletePropertyAddress } from "@/lib/propertyAddress";
 import { formReducer, initialFormState } from "./formReducer";
 import { useUtmCapture } from "./useUtmCapture";
@@ -21,6 +22,7 @@ type GetOfferFormProps = {
 function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
   const [state, dispatch] = useReducer(formReducer, initialFormState);
   const [confirmationMessage, setConfirmationMessage] = useState<string>();
+  const [measurementReceipt, setMeasurementReceipt] = useState<string>();
   const [pending, setPending] = useState<PendingInquiry | null>(null);
   const [ready, setReady] = useState(false);
   const [blocked, setBlocked] = useState(false);
@@ -28,6 +30,7 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
   const busy = useRef(false);
   const formRef = useRef<HTMLDivElement>(null);
   const pendingAddressIncomplete = pending !== null && !isCompletePropertyAddress(pending.payload.answers.property_address);
+  const offerMeasurementEnabled = variant === "standalone" && Boolean(process.env.NEXT_PUBLIC_META_OFFER_DATASET_ID);
   useUtmCapture(dispatch);
 
   useEffect(() => {
@@ -114,6 +117,10 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
       const json: unknown = await res.json();
       if (!receiptMatches(json, draft)) throw new Error("Submission was not accepted");
       setConfirmationMessage(json.message);
+      if (offerMeasurementEnabled && draft.snapshot.meta_measurement_opt_in === true &&
+          isPaidMetaOffer(draft.snapshot.utm_source, draft.snapshot.utm_medium)) {
+        setMeasurementReceipt(json.submission_id);
+      }
       try { clearPendingInquiry(window.sessionStorage, draft); } catch {
         // Durable acknowledgement is still success. A retained draft can safely replay.
       }
@@ -124,7 +131,7 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
   }
 
   if (state.status === "success") {
-    return <ConfirmationState message={confirmationMessage} />;
+    return <ConfirmationState message={confirmationMessage} measurementReceipt={measurementReceipt} />;
   }
 
   return (
@@ -145,7 +152,8 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
         <hr className="border-black/10" />
         <ConditionOccupancySection state={state} dispatch={dispatch} />
         <hr className="border-black/10" />
-        <ConsentSection state={state} dispatch={dispatch} />
+        <ConsentSection state={state} dispatch={dispatch}
+          showAdMeasurement={offerMeasurementEnabled && isPaidMetaOffer(state.utm_source, state.utm_medium)} />
       </fieldset>
 
       {state.status === "error" && state.submitErrorMessage && !pendingAddressIncomplete && (

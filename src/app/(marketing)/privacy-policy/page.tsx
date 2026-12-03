@@ -45,6 +45,9 @@ export default function PrivacyPolicyPage() {
             them only to operate the program. We do not send form contact details or SMS
             consent to advertising providers.
           </p>
+          <p className="mt-4">
+            If you arrived from a Meta ad and choose optional ad measurement, the Meta Pixel reports that your inquiry was completed after we confirm receipt. Meta can use the ad click identifier and browser information to measure and improve its ads. We do not share your form answers or SMS choice with Meta. Leave the ad measurement box unchecked to decline without affecting your request. For choices about how Meta uses your activity, see <a className="underline" href="https://www.facebook.com/privacy/policy/">Meta’s Privacy Policy</a>.
+          </p>
         </section>
         <section>
           <h2 className="mb-2 text-lg font-bold text-text">SMS Communications &amp; Opt-Out</h2>

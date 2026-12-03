@@ -27,6 +27,7 @@ export type FormState = Partial<Record<PropertyAddressKey, string>> & {
   occupancy: OccupancyValue | "";
 
   sms_opt_in: boolean;
+  meta_measurement_opt_in?: boolean;
 
   utm_source?: string;
   utm_campaign?: string;
