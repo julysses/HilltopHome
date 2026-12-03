@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { SMS_CONSENT_COPY, SMS_CONSENT_VERSION } from "../../../lib/constants";
 import { isCompletePropertyAddress, PROPERTY_ADDRESS_ERROR } from "../../../lib/propertyAddress";
+import { validateSellerContact } from "../../../lib/sellerInput";
+import { canReceiveSellerEmail } from "../../../lib/sellerEmailDomain";
 import type { GetOfferSubmitPayload } from "@/components/forms/GetOfferForm/types";
 
 const WHOLESALE_FORM_SLUG = "hilltop-home-co";
@@ -26,6 +28,10 @@ export async function POST(request: Request) {
   if (!isCompletePropertyAddress(payload.answers.property_address)) {
     return NextResponse.json({ success: false, error: PROPERTY_ADDRESS_ERROR }, { status: 422 });
   }
+  const contactErrors = Object.values(validateSellerContact(payload.answers, false));
+  if (contactErrors.length) {
+    return NextResponse.json({ success: false, error: contactErrors[0] }, { status: 422 });
+  }
 
   if (payload.answers.sms_opt_in === true &&
       (payload.answers.sms_consent_text !== SMS_CONSENT_COPY || payload.answers.sms_consent_version !== SMS_CONSENT_VERSION)) {
@@ -33,6 +39,10 @@ export async function POST(request: Request) {
   }
   if (typeof payload.request_id !== "string" || !UUID_PATTERN.test(payload.request_id)) {
     return NextResponse.json({ success: false, error: "Please reload the form before submitting." }, { status: 400 });
+  }
+  const email = payload.answers.email?.trim();
+  if (email && !await canReceiveSellerEmail(email)) {
+    return NextResponse.json({ success: false, field: "email", error: "Enter an email address with a domain that can receive mail." }, { status: 422 });
   }
   let consentSource: string | null = null;
   try {
