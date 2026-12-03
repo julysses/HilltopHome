@@ -14,6 +14,12 @@ const {validateAll}=load('src/components/forms/GetOfferForm/validation.ts');
 const {toSubmitPayload}=load('src/components/forms/GetOfferForm/types.ts');
 const state={property_address:'123 Main St, Garland, TX 75040',first_name:'Julio',phone:'(214) 701-0100',motivation:'other',timeline:'flexible',condition:'good',occupancy:'owner',sms_opt_in:false};
 assert.deepEqual(validateAll(state),{});
+const separate = {...state, property_address:'', property_street_address:'123 Main St',
+  property_city:'Garland', property_state:'tx', property_zip_code:'75040'};
+assert.deepEqual(validateAll(separate),{});
+assert.equal(toSubmitPayload(separate).answers.property_address,state.property_address);
+assert.ok(validateAll({...separate,property_zip_code:' '}).property_zip_code);
+assert.ok(validateAll({...separate,property_state:'ZZ'}).property_state);
 assert.equal(toSubmitPayload(state).answers.sms_opt_in,false);
 assert.equal(toSubmitPayload({...state,sms_opt_in:true}).answers.sms_opt_in,true);
 assert.ok(validateAll({...state,phone:'1234567'}).phone);
@@ -111,8 +117,8 @@ console.log('PASS: request reference forwarded and incorrect or unfinished ackno
 
 let addressForwarded=false;
 globalThis.fetch=async()=>{addressForwarded=true;throw new Error('must not contact CRM');};
-try {for(const address of ['', '   ', 'Garland', '123 Main St', '123 Main St, Garland, TX']) {
- assert.ok(validateAll({...state,property_address:address}).property_address);
+try {for(const address of ['', '   ', 'Garland', '123 Main St', '123 Main St, Garland, TX', '123 Main St, Garland, ZZ 75040', '123 --, Garland, TX 75040', '123 Main St, Garland, TX 00000']) {
+ assert.ok(Object.keys(validateAll({...state,property_address:address})).length);
  const body=toSubmitPayload(state);body.answers.property_address=address;
  assert.equal((await POST(request(body))).status,422);
 }assert.equal(addressForwarded,false);}finally{globalThis.fetch=originalFetch;}

@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useReducer, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { isCompletePropertyAddress } from "@/lib/propertyAddress";
 import { formReducer, initialFormState } from "./formReducer";
 import { useUtmCapture } from "./useUtmCapture";
 import { validateAll } from "./validation";
@@ -26,6 +27,7 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
   const draftRef = useRef<PendingInquiry | null>(null);
   const busy = useRef(false);
   const formRef = useRef<HTMLDivElement>(null);
+  const pendingAddressIncomplete = pending !== null && !isCompletePropertyAddress(pending.payload.answers.property_address);
   useUtmCapture(dispatch);
 
   useEffect(() => {
@@ -126,7 +128,9 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
         </h1>
       )}
 
-      {pending && <p role="status" className="mb-6 text-sm text-text/70">Your submitted answers are locked while we confirm receipt. Retrying uses the same inquiry.</p>}
+      {pending && <p role="status" className="mb-6 text-sm text-text/70">{pendingAddressIncomplete
+        ? "Your saved inquiry has an incomplete property address. Call us to check its status and provide the full address."
+        : "Your submitted answers are locked while we confirm receipt. Retrying uses the same inquiry."}</p>}
       <fieldset disabled={!ready || blocked || pending !== null} className="flex flex-col gap-8">
         <PropertyContactSection state={state} dispatch={dispatch} />
         <hr className="border-black/10" />
@@ -137,7 +141,7 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
         <ConsentSection state={state} dispatch={dispatch} />
       </fieldset>
 
-      {state.status === "error" && state.submitErrorMessage && (
+      {state.status === "error" && state.submitErrorMessage && !pendingAddressIncomplete && (
         <div className="mt-6">
           <SubmitError message={state.submitErrorMessage} onRetry={handleSubmit} disabled={blocked || !ready} />
         </div>
@@ -157,7 +161,7 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
         <Button
           type="button"
           onClick={handleSubmit}
-          disabled={!ready || blocked || state.status === "submitting"}
+          disabled={!ready || blocked || pendingAddressIncomplete || state.status === "submitting"}
           className="w-full"
         >
           {state.status === "submitting" ? "Submitting..." : pending ? "Retry Saved Inquiry" : "Get My Offer"}
