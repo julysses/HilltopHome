@@ -22,6 +22,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, error: "Answers are required" }, { status: 400 });
   }
 
+  if (typeof payload.answers.property_address !== "string" || !/^\s*\d+[A-Za-z]?(?:-\d+)?\s+[^,\n]+,\s*[^,\d\n]+,\s*(?:[A-Za-z]{2})\s+\d{5}(?:-\d{4})?\s*$/i.test(payload.answers.property_address)) {
+    return NextResponse.json({ success: false, error: "Enter the full property address: street number and name, city, state and ZIP code." }, { status: 422 });
+  }
+
   if (payload.answers.sms_opt_in === true &&
       (payload.answers.sms_consent_text !== SMS_CONSENT_COPY || payload.answers.sms_consent_version !== SMS_CONSENT_VERSION)) {
     return NextResponse.json({ success: false, error: "The SMS disclosure has changed. Reload the page and review it before opting in." }, { status: 409 });
