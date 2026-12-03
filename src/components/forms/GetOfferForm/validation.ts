@@ -2,8 +2,8 @@ import type { FormState } from "./types";
 
 export function validatePropertyContact(state: FormState): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (!state.property_address.trim()) {
-    errors.property_address = "Property address is required.";
+  if (!/^\s*\d+[A-Za-z]?(?:-\d+)?\s+[^,\n]+,\s*[^,\d\n]+,\s*(?:[A-Za-z]{2})\s+\d{5}(?:-\d{4})?\s*$/i.test(state.property_address)) {
+    errors.property_address = "Enter the full property address: street number and name, city, state and ZIP code.";
   }
   if (!state.first_name.trim()) {
     errors.first_name = "First name is required.";
