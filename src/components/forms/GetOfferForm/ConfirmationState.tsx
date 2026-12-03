@@ -1,8 +1,16 @@
 "use client";
 
 import { CONFIRMATION_MESSAGE } from "@/lib/constants";
+import { useEffect } from "react";
+import { trackLeadEvent } from "@/components/analytics/trackLeadEvent";
 
-export function ConfirmationState({ message }: { message?: string }) {
+export function ConfirmationState({ message, measurementReceipt }: { message?: string; measurementReceipt?: string }) {
+  useEffect(() => {
+    const dataset = process.env.NEXT_PUBLIC_META_OFFER_DATASET_ID;
+    if (dataset && measurementReceipt) {
+      void trackLeadEvent(dataset, measurementReceipt).catch(() => { /* Measurement never changes an inquiry confirmation. */ });
+    }
+  }, [measurementReceipt]);
 
   return (
     <div className="flex flex-col items-center gap-3 py-8 text-center">
