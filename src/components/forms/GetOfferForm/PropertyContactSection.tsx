@@ -18,14 +18,14 @@ export function PropertyContactSection({
       </h2>
       <TextField
         id="property_address"
-        label="Property Address"
-        placeholder="123 Main St, Garland, TX"
+        label="Property Address (required: street, city, state, ZIP)"
+        placeholder="123 Main St, Garland, TX 75040"
         value={state.property_address}
         error={state.errors.property_address}
         onChange={(e) =>
           dispatch({ type: "SET_FIELD", field: "property_address", value: e.target.value })
         }
-        autoComplete="street-address"
+        autoComplete="off"
       />
       <TextField
         id="first_name"
