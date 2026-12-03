@@ -98,6 +98,13 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
           clearPendingInquiry(window.sessionStorage, draft);
           draftRef.current = null;
           setPending(null);
+          const rejection = await res.json().catch(() => null);
+          if (rejection?.field === "email" && typeof rejection.error === "string") {
+            dispatch({ type: "SET_ERRORS", errors: { email: rejection.error } });
+            dispatch({ type: "SUBMIT_ERROR", message: "" });
+            window.requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>("#email")?.focus());
+            return;
+          }
           dispatch({ type: "SUBMIT_ERROR", message: "Please check your answers and try again. Reload the page if the form has changed." });
           return;
         }

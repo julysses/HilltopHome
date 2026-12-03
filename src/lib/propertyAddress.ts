@@ -1,3 +1,5 @@
+import { hasJunkWords } from "./sellerInput";
+
 export const PROPERTY_ADDRESS_ERROR =
   "Enter the property street address, city, two-letter state code, and ZIP code.";
 
@@ -22,10 +24,10 @@ export function validatePropertyAddress(parts: PropertyAddressParts): PropertyAd
   const state = clean(parts.property_state).toUpperCase();
   const zip = clean(parts.property_zip_code);
   const errors: PropertyAddressParts = {};
-  if (!/^\d+[A-Z]?(?:-\d+)?(?: 1\/2)? [^\r\n]+$/i.test(street) || !/\p{L}/u.test(street.split(" ").slice(1).join(" ")) || street.length > 180) {
+  if (!/^\d+[A-Z]?(?:-\d+)?(?: 1\/2)? [^\r\n]+$/i.test(street) || !/\p{L}/u.test(street.split(" ").slice(1).join(" ")) || street.length > 180 || hasJunkWords(street)) {
     errors.property_street_address = "Enter the property street number and name.";
   }
-  if (!/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u.test(city) || city.length > 80) {
+  if (!/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u.test(city) || city.length > 80 || hasJunkWords(city)) {
     errors.property_city = "Enter the property city.";
   }
   if (!stateCodes.has(state)) errors.property_state = "Enter a valid two-letter state code, such as TX.";

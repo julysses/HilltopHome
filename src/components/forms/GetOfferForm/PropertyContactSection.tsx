@@ -50,6 +50,7 @@ export function PropertyContactSection({
         id="last_name"
         label="Your Last Name (optional)"
         value={state.last_name}
+        error={state.errors.last_name}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "last_name", value: e.target.value })}
         autoComplete="family-name"
       />
@@ -67,6 +68,7 @@ export function PropertyContactSection({
         label="Email (optional)"
         type="email"
         value={state.email}
+        error={state.errors.email}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "email", value: e.target.value })}
         autoComplete="email"
       />

@@ -7,7 +7,14 @@ const require = createRequire(import.meta.url);
 function load(path) {
  const source=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
  const exports={};
- const localRequire=id=>id.startsWith('.') ? load(pathModule.resolve(pathModule.dirname(path),id)+'.ts') : require(id);
+ const localRequire=id=>id === 'node:dns/promises' ? {
+   Resolver:class {
+     async resolveMx(domain) {
+       if (domain === 'missing-seller-domain.com') throw Object.assign(new Error('NXDOMAIN'), {code:'ENOTFOUND'});
+       return [{exchange:'mock.mx',priority:1}];
+     }
+   },
+ } : id.startsWith('.') ? load(pathModule.resolve(pathModule.dirname(path),id)+'.ts') : require(id);
  new Function('exports','require',source)(exports,localRequire);return exports;
 }
 const {validateAll}=load('src/components/forms/GetOfferForm/validation.ts');
@@ -25,6 +32,7 @@ assert.equal(toSubmitPayload({...state,sms_opt_in:true}).answers.sms_opt_in,true
 assert.ok(validateAll({...state,phone:'1234567'}).phone);
 assert.deepEqual(validateAll({...state,phone:'+12147010100'}),{});
 assert.ok(validateAll({...state,first_name:''}).first_name);
+assert.deepEqual(validateAll({...state,first_name:'Álvaro J.',last_name:"O'Neill-García",email:'fixture+offer@gmail.com'}),{});
 console.log('PASS: optional consent preserved, valid US numbers accepted, incomplete inquiries rejected.');
 
 const {POST}=load('src/app/api/get-offer/route.ts');
@@ -122,3 +130,21 @@ try {for(const address of ['', '   ', 'Garland', '123 Main St', '123 Main St, Ga
  const body=toSubmitPayload(state);body.answers.property_address=address;
  assert.equal((await POST(request(body))).status,422);
 }assert.equal(addressForwarded,false);}finally{globalThis.fetch=originalFetch;}
+
+globalThis.fetch=async()=>{throw new Error('junk seller details must not reach CRM');};
+try {
+  for (const [field,value] of [
+    ['first_name','@@1234'],['first_name','aaaaaa'],['last_name','qwerty'],
+    ['email','asdf123@gmail.com'],['email','seller@missing.invalid'],['email','oops@foo..com'],
+    ['phone','xx2147010100'],['phone','1111111111'],
+  ]) {
+    const answers={...state,[field]:value};
+    assert.ok(validateAll(answers)[field]);
+    const response=await POST(request(toSubmitPayload(answers)));
+    assert.equal(response.status,422);
+    assert.equal((await response.json()).success,false);
+  }
+  const dnsRejection = await POST(request(toSubmitPayload({...state,email:'seller@missing-seller-domain.com'})));
+  assert.equal(dnsRejection.status,422);
+  assert.equal((await dnsRejection.json()).field,'email');
+} finally {globalThis.fetch=originalFetch;}
