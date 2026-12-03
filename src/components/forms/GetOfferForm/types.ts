@@ -1,4 +1,5 @@
 import { SMS_CONSENT_COPY, SMS_CONSENT_VERSION } from "../../../lib/constants";
+import { formatPropertyAddress, type PropertyAddressKey } from "../../../lib/propertyAddress";
 import type {
   ConditionValue,
   MotivationValue,
@@ -9,7 +10,7 @@ import type {
 
 export type FormStatus = "editing" | "submitting" | "success" | "error";
 
-export type FormState = {
+export type FormState = Partial<Record<PropertyAddressKey, string>> & {
   status: FormStatus;
 
   property_address: string;
@@ -67,7 +68,7 @@ export type GetOfferSubmitPayload = {
 export function toSubmitPayload(state: FormState): GetOfferSubmitPayload {
   return {
     answers: {
-      property_address: state.property_address,
+      property_address: state.property_address || formatPropertyAddress(state),
       first_name: state.first_name,
       last_name: state.last_name || undefined,
       phone: state.phone,

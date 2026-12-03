@@ -1,10 +1,10 @@
 import type { FormState } from "./types";
+import { isCompletePropertyAddress, PROPERTY_ADDRESS_ERROR, validatePropertyAddress } from "../../../lib/propertyAddress";
 
 export function validatePropertyContact(state: FormState): Record<string, string> {
-  const errors: Record<string, string> = {};
-  if (!state.property_address.trim()) {
-    errors.property_address = "Property address is required.";
-  }
+  const errors: Record<string, string> = state.property_address
+    ? (isCompletePropertyAddress(state.property_address) ? {} : { property_address: PROPERTY_ADDRESS_ERROR })
+    : validatePropertyAddress(state);
   if (!state.first_name.trim()) {
     errors.first_name = "First name is required.";
   }

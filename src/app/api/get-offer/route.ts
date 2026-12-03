@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { SMS_CONSENT_COPY, SMS_CONSENT_VERSION } from "../../../lib/constants";
+import { isCompletePropertyAddress, PROPERTY_ADDRESS_ERROR } from "../../../lib/propertyAddress";
 import type { GetOfferSubmitPayload } from "@/components/forms/GetOfferForm/types";
 
 const WHOLESALE_FORM_SLUG = "hilltop-home-co";
@@ -20,6 +21,10 @@ export async function POST(request: Request) {
   if (!payload || typeof payload !== "object" || !payload.answers ||
       typeof payload.answers !== "object" || Array.isArray(payload.answers)) {
     return NextResponse.json({ success: false, error: "Answers are required" }, { status: 400 });
+  }
+
+  if (!isCompletePropertyAddress(payload.answers.property_address)) {
+    return NextResponse.json({ success: false, error: PROPERTY_ADDRESS_ERROR }, { status: 422 });
   }
 
   if (payload.answers.sms_opt_in === true &&

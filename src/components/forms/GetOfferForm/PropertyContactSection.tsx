@@ -1,6 +1,7 @@
 import { RadioGroup } from "@/components/ui/RadioGroup";
 import { TextField } from "@/components/ui/TextField";
 import { PRICE_RANGES } from "@/lib/constants";
+import { propertyAddressFields } from "@/lib/propertyAddress";
 import type { FormAction } from "./formReducer";
 import type { FormState } from "./types";
 
@@ -16,17 +17,27 @@ export function PropertyContactSection({
       <h2 className="text-xl font-extrabold uppercase tracking-wide text-text">
         Tell Us About The Property
       </h2>
-      <TextField
-        id="property_address"
-        label="Property Address"
-        placeholder="123 Main St, Garland, TX"
-        value={state.property_address}
-        error={state.errors.property_address}
-        onChange={(e) =>
-          dispatch({ type: "SET_FIELD", field: "property_address", value: e.target.value })
-        }
-        autoComplete="street-address"
-      />
+      {state.property_address ? (
+        <TextField id="property_address" label="Submitted property address" value={state.property_address} readOnly />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {propertyAddressFields.map(({ key, label, placeholder }) => (
+            <div key={key} className={key === "property_street_address" ? "sm:col-span-2" : undefined}>
+              <TextField
+                id={key}
+                label={label}
+                placeholder={placeholder}
+                value={state[key] ?? ""}
+                error={state.errors[key]}
+                required
+                autoComplete="off"
+                maxLength={key === "property_state" ? 2 : key === "property_zip_code" ? 10 : undefined}
+                onChange={event => dispatch({ type: "SET_FIELD", field: key, value: event.target.value })}
+              />
+            </div>
+          ))}
+        </div>
+      )}
       <TextField
         id="first_name"
         label="Your First Name"

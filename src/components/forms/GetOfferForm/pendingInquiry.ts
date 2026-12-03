@@ -25,7 +25,7 @@ export function readPendingInquiry(storage: Storage): PendingInquiry | null {
   const draft = JSON.parse(saved) as PendingInquiry;
   if (draft.version !== 1 || !draft.snapshot || !draft.payload ||
       !UUID_PATTERN.test(draft.payload.request_id || "") || !Number.isFinite(Date.parse(draft.created_at)) ||
-      typeof draft.snapshot.sms_opt_in !== "boolean" || Object.keys(validateAll(draft.snapshot)).length ||
+      typeof draft.snapshot.sms_opt_in !== "boolean" ||
       JSON.stringify(draft.payload) !== JSON.stringify({ ...toSubmitPayload(draft.snapshot), request_id: draft.payload.request_id })) {
     throw new Error("The previous inquiry cannot be recovered. Contact us before submitting again.");
   }
