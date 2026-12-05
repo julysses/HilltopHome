@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!isCompletePropertyAddress(payload.answers.property_address)) {
     return NextResponse.json({ success: false, error: PROPERTY_ADDRESS_ERROR }, { status: 422 });
   }
-  const contactErrors = Object.values(validateSellerContact(payload.answers, false));
+  const contactErrors = Object.values(validateSellerContact(payload.answers));
   if (contactErrors.length) {
     return NextResponse.json({ success: false, error: contactErrors[0] }, { status: 422 });
   }
