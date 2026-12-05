@@ -19,7 +19,7 @@ function load(path) {
 }
 const {validateAll}=load('src/components/forms/GetOfferForm/validation.ts');
 const {toSubmitPayload}=load('src/components/forms/GetOfferForm/types.ts');
-const state={property_address:'123 Main St, Garland, TX 75040',first_name:'Julio',phone:'(214) 701-0100',motivation:'other',timeline:'flexible',condition:'good',occupancy:'owner',sms_opt_in:false};
+const state={property_address:'123 Main St, Garland, TX 75040',first_name:'Julio',last_name:'Fixture',phone:'(214) 555-0100',email:'seller+fixture@gmail.com',motivation:'other',timeline:'flexible',condition:'good',occupancy:'owner',sms_opt_in:false};
 assert.deepEqual(validateAll(state),{});
 const separate = {...state, property_address:'', property_street_address:'123 Main St',
   property_city:'Garland', property_state:'tx', property_zip_code:'75040'};
@@ -32,6 +32,8 @@ assert.equal(toSubmitPayload({...state,sms_opt_in:true}).answers.sms_opt_in,true
 assert.ok(validateAll({...state,phone:'1234567'}).phone);
 assert.deepEqual(validateAll({...state,phone:'+12147010100'}),{});
 assert.ok(validateAll({...state,first_name:''}).first_name);
+assert.ok(validateAll({...state,last_name:''}).last_name);
+assert.ok(validateAll({...state,email:''}).email);
 assert.deepEqual(validateAll({...state,first_name:'Álvaro J.',last_name:"O'Neill-García",email:'fixture+offer@gmail.com'}),{});
 console.log('PASS: optional consent preserved, valid US numbers accepted, incomplete inquiries rejected.');
 
@@ -44,6 +46,10 @@ assert.equal((await POST(request(null))).status,400);
 const originalFetch=globalThis.fetch;
 let called;
 globalThis.fetch=async (url,options)=>{called={url,options};return new Response(JSON.stringify({success:true,submission_id:JSON.parse(options.body).request_id,processing_status:'processed',message:'Saved'}),{status:200});};
+for (const field of ['last_name', 'email']) {
+  assert.equal((await POST(request(toSubmitPayload({...state,[field]:''})))).status,422);
+}
+assert.equal(called,undefined);
 const accepted=await POST(request(toSubmitPayload(state)));
 assert.equal(accepted.status,200);
 assert.equal(called.url,'https://wholesale-automation.vercel.app/api/forms/hilltop-home-co/submit');

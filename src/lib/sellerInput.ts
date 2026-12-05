@@ -16,7 +16,7 @@ type SellerContact = {
   email?: unknown;
 };
 
-export function validateSellerContact(values: SellerContact, emailRequired: boolean): Record<string, string> {
+export function validateSellerContact(values: SellerContact): Record<string, string> {
   const errors: Record<string, string> = {};
   const namePart = /^\p{L}[\p{L}\p{M}]*(?:[’'·-]\p{L}[\p{L}\p{M}]*)*\.?$/u;
   const validName = (name: string) => name.split(/[ \t]+/).every(part => namePart.test(part)) && !hasJunkWords(name);
@@ -25,8 +25,7 @@ export function validateSellerContact(values: SellerContact, emailRequired: bool
   if (!first || first.length > 120 || !validName(first)) {
     errors.first_name = "Enter your name using letters and standard name punctuation.";
   }
-  if ((values.last_name != null && typeof values.last_name !== "string") ||
-      (last && (last.length > 100 || !validName(last)))) {
+  if (!last || last.length > 100 || !validName(last)) {
     errors.last_name = "Enter a valid last name.";
   }
 
@@ -43,9 +42,8 @@ export function validateSellerContact(values: SellerContact, emailRequired: bool
   const domain = email.slice(at + 1);
   const emailPattern = /^[a-z0-9!#$%&'*+/=?^_\x60{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_\x60{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/i;
   const reservedDomain = /(?:^|\.)(?:example\.(?:com|net|org)|localhost|invalid|test|example|local)$/i;
-  if ((values.email != null && typeof values.email !== "string") ||
-      ((emailRequired || email) && (email.length > 254 || local.length > 64 || !emailPattern.test(email) ||
-        reservedDomain.test(domain) || isJunkWord(local.split("+", 1)[0])))) {
+  if (email.length > 254 || local.length > 64 || !emailPattern.test(email) ||
+      reservedDomain.test(domain) || isJunkWord(local.split("+", 1)[0])) {
     errors.email = "Enter a valid email address where we can reach you.";
   }
   return errors;

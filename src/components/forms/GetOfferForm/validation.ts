@@ -6,7 +6,7 @@ export function validatePropertyContact(state: FormState): Record<string, string
   const errors: Record<string, string> = state.property_address
     ? (isCompletePropertyAddress(state.property_address) ? {} : { property_address: PROPERTY_ADDRESS_ERROR })
     : validatePropertyAddress(state);
-  return { ...errors, ...validateSellerContact(state, false) };
+  return { ...errors, ...validateSellerContact(state) };
 }
 
 export function validateMotivationTimeline(state: FormState): Record<string, string> {

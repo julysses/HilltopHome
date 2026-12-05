@@ -41,6 +41,7 @@ export function PropertyContactSection({
       <TextField
         id="first_name"
         label="Your First Name"
+        required
         value={state.first_name}
         error={state.errors.first_name}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "first_name", value: e.target.value })}
@@ -48,7 +49,8 @@ export function PropertyContactSection({
       />
       <TextField
         id="last_name"
-        label="Your Last Name (optional)"
+        label="Your Last Name"
+        required
         value={state.last_name}
         error={state.errors.last_name}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "last_name", value: e.target.value })}
@@ -57,6 +59,7 @@ export function PropertyContactSection({
       <TextField
         id="phone"
         label="Best Phone Number"
+        required
         type="tel"
         value={state.phone}
         error={state.errors.phone}
@@ -65,7 +68,8 @@ export function PropertyContactSection({
       />
       <TextField
         id="email"
-        label="Email (optional)"
+        label="Email"
+        required
         type="email"
         value={state.email}
         error={state.errors.email}
