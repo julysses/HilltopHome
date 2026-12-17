@@ -18,7 +18,12 @@ export function ConditionOccupancySection({
       <RadioGroup
         name="condition"
         legend="What condition is the property in?"
-        options={CONDITIONS}
+        options={state.seller_pilot ? [
+          { value: "good", label: "Good condition" },
+          { value: "cosmetic", label: "Needs minor work" },
+          { value: "major_repairs", label: "Needs major repairs" },
+          { value: "unsure", label: "Not sure" },
+        ] : CONDITIONS}
         value={state.condition}
         onChange={(value) => dispatch({ type: "SET_FIELD", field: "condition", value })}
         error={state.errors.condition}
