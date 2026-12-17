@@ -12,6 +12,9 @@ export type FormStatus = "editing" | "submitting" | "success" | "error";
 
 export type FormState = Partial<Record<PropertyAddressKey, string>> & {
   status: FormStatus;
+  seller_pilot?: boolean;
+  listing_status?: string;
+  sale_window?: string;
 
   property_address: string;
   first_name: string;
@@ -42,6 +45,9 @@ export type FormState = Partial<Record<PropertyAddressKey, string>> & {
 // "hilltop-home-co" form schema exactly — the backend's scoring function
 // (_compute_scores_from_answers) reads answers by these keys.
 export type LeadAnswers = {
+  seller_pilot?: "dallas14";
+  listing_status?: string;
+  sale_window?: string;
   sms_consent_text?: string;
   sms_consent_version?: string;
   property_address: string;
@@ -76,7 +82,14 @@ export function toSubmitPayload(state: FormState): GetOfferSubmitPayload {
       email: state.email || undefined,
       expected_range: state.expected_range || undefined,
       motivation: state.motivation,
-      timeline: state.timeline,
+      ...(state.seller_pilot ? {
+        seller_pilot: "dallas14" as const,
+        listing_status: state.listing_status,
+        sale_window: state.sale_window,
+      } : {}),
+      timeline: state.seller_pilot
+        ? (state.sale_window === "1_3mo" || state.sale_window === "3_6mo" ? state.sale_window : "asap")
+        : state.timeline,
       condition: state.condition,
       occupancy: state.occupancy,
       sms_opt_in: state.sms_opt_in,
