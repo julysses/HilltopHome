@@ -47,7 +47,7 @@ export const TIMELINES: { value: TimelineValue; label: string }[] = [
   { value: "flexible", label: "No rush / flexible" },
 ];
 
-export type ConditionValue = "major_repairs" | "cosmetic" | "good";
+export type ConditionValue = "unsure" | "major_repairs" | "cosmetic" | "good";
 
 export const CONDITIONS: { value: ConditionValue; label: string }[] = [
   { value: "major_repairs", label: "Needs major repairs (roof, foundation, etc.)" },
