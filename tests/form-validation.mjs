@@ -154,3 +154,21 @@ try {
   assert.equal(dnsRejection.status,422);
   assert.equal((await dnsRejection.json()).field,'email');
 } finally {globalThis.fetch=originalFetch;}
+
+// The two Dallas ad formats share one form and the same required answers.
+for (const listing_status of ["yes","no"]) {
+ for (const sale_window of ["14d","30d","1_3mo","3_6mo"]) {
+  for (const condition of ["good","cosmetic","major_repairs","unsure"]) {
+   const pilot={...separate,seller_pilot:true,listing_status,sale_window,condition,timeline:""};
+   assert.deepEqual(validateAll(pilot),{});
+   const {answers}=toSubmitPayload(pilot);
+   assert.equal(answers.listing_status,listing_status);
+   assert.equal(answers.sale_window,sale_window);
+   assert.equal(answers.condition,condition);
+   assert.equal(answers.timeline,["14d","30d"].includes(sale_window)?"asap":sale_window);
+   for (const field of ["listing_status","sale_window","condition","first_name","last_name","phone","email","property_city","property_street_address"]) {
+    assert.ok(Object.keys(validateAll({...pilot,[field]:""})).length, field);
+   }
+  }
+ }
+}
