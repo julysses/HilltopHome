@@ -14,7 +14,10 @@ export function validateMotivationTimeline(state: FormState): Record<string, str
   if (!state.motivation) {
     errors.motivation = "Please select a reason.";
   }
-  if (!state.timeline) {
+  if (state.seller_pilot) {
+    if (!["yes", "no"].includes(state.listing_status ?? "")) errors.listing_status = "Select whether the property is listed.";
+    if (!["14d", "30d", "1_3mo", "3_6mo"].includes(state.sale_window ?? "")) errors.sale_window = "Select a selling timeline.";
+  } else if (!state.timeline) {
     errors.timeline = "Please choose a timeline.";
   }
   return errors;
