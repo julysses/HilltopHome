@@ -35,6 +35,9 @@ function GetOfferFormInner({ variant = "embedded" }: GetOfferFormProps) {
 
   useEffect(() => {
     try {
+      if (new URLSearchParams(window.location.search).get("pilot") === "dallas14") {
+        dispatch({ type: "SET_FIELD", field: "seller_pilot", value: true });
+      }
       const draft = readPendingInquiry(window.sessionStorage);
       if (draft) {
         draftRef.current = draft;
