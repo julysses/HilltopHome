@@ -28,6 +28,15 @@ export async function POST(request: Request) {
   if (!isCompletePropertyAddress(payload.answers.property_address)) {
     return NextResponse.json({ success: false, error: PROPERTY_ADDRESS_ERROR }, { status: 422 });
   }
+  if (payload.answers.seller_pilot === "dallas14") {
+    const { listing_status, sale_window, condition, timeline } = payload.answers;
+    if (!["yes", "no"].includes(listing_status ?? "") ||
+        !["14d", "30d", "1_3mo", "3_6mo"].includes(sale_window ?? "") ||
+        timeline !== (sale_window === "14d" || sale_window === "30d" ? "asap" : sale_window) ||
+        !["good", "cosmetic", "major_repairs", "unsure"].includes(condition)) {
+      return NextResponse.json({success:false,error:"Complete listing status, condition and selling timeline."}, {status:422});
+    }
+  }
   const contactErrors = Object.values(validateSellerContact(payload.answers));
   if (contactErrors.length) {
     return NextResponse.json({ success: false, error: contactErrors[0] }, { status: 422 });
